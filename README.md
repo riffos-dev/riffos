@@ -6,6 +6,7 @@ RiffOS ist die Zentrale für Sensoren, Aktoren und Steuerungen im eigenen Netz.
 Alle Knoten sprechen lokal miteinander, Logik und Daten bleiben im Haus.
 
 > *Local IoT & control platform for ESP-based devices – no cloud required.*
+> *Source available under the PolyForm Noncommercial License 1.0.0.*
 
 ---
 
@@ -48,7 +49,17 @@ Lebensraum, in dem alle zusammenleben.
 
 ## Lizenz
 
-Noch festzulegen.
+RiffOS steht unter der **[PolyForm Noncommercial License 1.0.0](LICENSE)**.
+
+- ✅ **Erlaubt:** private Nutzung, Basteln, Ändern und Weitergeben für nicht-kommerzielle Zwecke – auch für
+  Vereine, Schulen, gemeinnützige und öffentliche Einrichtungen.
+- ❌ **Nicht erlaubt:** jede kommerzielle Nutzung, z. B. Verkauf, Einbau in Produkte, bezahlte Installation
+  oder Betrieb als kostenpflichtiger Dienst.
+- 💼 **Kommerzielle Lizenz:** auf Anfrage an [info@dakonet.de](mailto:info@dakonet.de).
+
+**Beiträge:** Mit einem Pull Request erklärst du dich einverstanden, dass dein Beitrag unter der
+Projektlizenz steht und vom Rechteinhaber zusätzlich unter anderen (auch kommerziellen) Lizenzen
+weitergegeben werden darf.
 
 ---
 
