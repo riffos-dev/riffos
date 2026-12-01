@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiffOS – Lokale IoT- und Steuerungsplattform</title>
+<meta name="description" content="RiffOS ist eine lokale IoT- und Steuerungsplattform für ESP-basierte Geräte – ohne Cloud. Mit Pagurus als Firmware für die Knoten.">
+<meta name="theme-color" content="#0b2a33">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2a33'/%3E%3Cpath d='M14 46c4-10 8-14 12-14s6 6 10 6 8-8 14-18' fill='none' stroke='%23ff7a5c' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='20' r='4' fill='%2367e0c8'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --deep: #071c22;
+    --sea: #0b2a33;
+    --sea-2: #103844;
+    --line: #1d4f5c;
+    --text: #e6f1f2;
+    --muted: #9bb8bd;
+    --coral: #ff7a5c;
+    --coral-soft: #ffb4a2;
+    --kelp: #67e0c8;
+    --radius: 14px;
+    --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--deep);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--kelp); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(7, 28, 34, .85);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(29, 79, 92, .6);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; color: var(--text); }
+  .brand:hover { text-decoration: none; }
+  .brand span { color: var(--coral); }
+  nav ul { list-style: none; display: flex; gap: 24px; margin: 0; padding: 0; }
+  nav ul a { color: var(--muted); font-size: .95rem; }
+  nav ul a:hover { color: var(--text); text-decoration: none; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(1200px 500px at 80% -10%, rgba(103, 224, 200, .12), transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, rgba(255, 122, 92, .10), transparent 60%),
+      linear-gradient(180deg, var(--sea) 0%, var(--deep) 100%);
+    padding: 96px 0 120px;
+  }
+  .hero .eyebrow {
+    display: inline-block; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--kelp); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+  }
+  .hero h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.05; margin: 20px 0 16px; letter-spacing: -.02em; }
+  .hero h1 em { font-style: normal; color: var(--coral); }
+  .hero p.lead { font-size: 1.2rem; color: var(--muted); max-width: 620px; margin: 0 0 32px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 1rem;
+    border: 1px solid transparent; transition: transform .15s ease, background .15s ease;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .btn.primary { background: var(--coral); color: #1a0d08; }
+  .btn.primary:hover { background: var(--coral-soft); }
+  .btn.ghost { border-color: var(--line); color: var(--text); }
+  .btn.ghost:hover { background: var(--sea-2); }
+  .waves { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 90px; display: block; }
+
+  /* Sections */
+  section { padding: 88px 0; }
+  section h2 { font-size: clamp(1.7rem, 3.5vw, 2.3rem); margin: 0 0 12px; letter-spacing: -.01em; }
+  section .sub { color: var(--muted); max-width: 640px; margin: 0 0 40px; font-size: 1.08rem; }
+
+  /* Concept */
+  .concept { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .card {
+    background: linear-gradient(180deg, var(--sea-2), var(--sea));
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 28px;
+  }
+  .card h3 { margin: 0 0 4px; font-size: 1.35rem; display: flex; align-items: center; gap: 10px; }
+  .card .tag { font-size: .8rem; color: var(--kelp); text-transform: uppercase; letter-spacing: .1em; }
+  .card p { color: var(--muted); margin: 12px 0 0; }
+  .card .icon { width: 40px; height: 40px; flex: none; }
+
+  /* Diagram */
+  .diagram {
+    margin-top: 32px; background: var(--sea); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 24px; overflow-x: auto;
+  }
+  .diagram svg { display: block; width: 100%; height: auto; }
+
+  /* Features */
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+  .feature { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; background: rgba(16, 56, 68, .35); }
+  .feature .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--coral); margin-bottom: 14px; box-shadow: 0 0 0 6px rgba(255,122,92,.12); }
+  .feature h3 { margin: 0 0 6px; font-size: 1.08rem; }
+  .feature p { margin: 0; color: var(--muted); font-size: .97rem; }
+
+  /* Status */
+  .status { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  .roadmap { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+  .roadmap li { position: relative; padding: 0 0 22px 24px; color: var(--muted); }
+  .roadmap li::before {
+    content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--deep); border: 2px solid var(--line);
+  }
+  .roadmap li.done::before { background: var(--kelp); border-color: var(--kelp); }
+  .roadmap li.now::before { background: var(--coral); border-color: var(--coral); }
+  .roadmap li strong { color: var(--text); display: block; }
+  .pill { display: inline-block; font-size: .75rem; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+  .pill.now { background: rgba(255,122,92,.15); color: var(--coral-soft); }
+  .terminal {
+    background: #04141a; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+  }
+  .terminal .bar { display: flex; gap: 6px; padding: 10px 14px; background: var(--sea); border-bottom: 1px solid var(--line); }
+  .terminal .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); display: block; }
+  .terminal pre { margin: 0; padding: 18px; font-size: .85rem; color: var(--text); white-space: pre-wrap; word-break: break-all; }
+  .terminal .c { color: #5f8a92; }
+  .terminal .k { color: var(--kelp); }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--line); padding: 32px 0 40px; color: var(--muted); font-size: .92rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+  footer ul { list-style: none; display: flex; gap: 20px; margin: 0; padding: 0; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--text); }
+
+  @media (max-width: 760px) {
+    nav ul { display: none; }
+    .concept, .status { grid-template-columns: 1fr; }
+    .hero { padding: 72px 0 100px; }
+    section { padding: 64px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="RiffOS Startseite">
+      <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#103844"/><path d="M14 46c4-10 8-14 12-14s6 6 10 6 8-8 14-18" fill="none" stroke="#ff7a5c" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="20" r="4" fill="#67e0c8"/></svg>
+      <span style="color:var(--text)">Riff<span>OS</span></span>
+    </a>
+    <ul>
+      <li><a href="#konzept">Konzept</a></li>
+      <li><a href="#funktionen">Ziele</a></li>
+      <li><a href="#status">Status</a></li>
+      <li><a href="https://github.com/riffos-dev/riffos">GitHub</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="eyebrow">Open Source · Lokal · ESP32 / ESP8266</span>
+    <h1>Dein Haus.<br>Dein Netz.<br><em>Dein Riff.</em></h1>
+    <p class="lead">RiffOS ist eine lokale IoT- und Steuerungsplattform. Sensoren, Aktoren und Steuerungen sprechen direkt miteinander – Logik und Daten bleiben im Haus, ganz ohne Herstellercloud.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/riffos-dev/riffos">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        Auf GitHub ansehen
+      </a>
+      <a class="btn ghost" href="#konzept">Wie es funktioniert</a>
+    </div>
+  </div>
+  <svg class="waves" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 50 C 240 90 480 10 720 40 S 1200 80 1440 30 L1440 90 L0 90 Z" fill="#071c22"/>
+  </svg>
+</header>
+
+<main>
+
+<section id="konzept">
+  <div class="wrap">
+    <h2>Ein Riff, viele Bewohner</h2>
+    <p class="sub">RiffOS besteht aus zwei Teilen: der Zentrale, die alles zusammenhält, und der Firmware, die auf jedem einzelnen Gerät läuft.</p>
+
+    <div class="concept">
+      <div class="card">
+        <span class="tag">Zentrale</span>
+        <h3>
+          <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b2a33"/><path d="M12 48c4-12 9-17 14-17s7 7 12 7 9-9 14-20" fill="none" stroke="#ff7a5c" stroke-width="4" stroke-linecap="round"/><path d="M12 54h40" stroke="#1d4f5c" stroke-width="3" stroke-linecap="round"/></svg>
+          RiffOS
+        </h3>
+        <p>Das <strong>Riff</strong> ist der Lebensraum. RiffOS kennt alle Geräte im Netz, führt Automationen aus, sammelt Messwerte und stellt eine Weboberfläche bereit – zentral, aber vollständig lokal.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Firmware</span>
+        <h3>
+          <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b2a33"/><path d="M20 40c0-9 6-16 14-16 7 0 12 5 12 12 0 6-5 10-11 10H24" fill="none" stroke="#67e0c8" stroke-width="4" stroke-linecap="round"/><path d="M34 30c3 0 5 2 5 5s-2 5-5 5" fill="none" stroke="#67e0c8" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="26" r="3" fill="#ff7a5c"/><circle cx="25" cy="22" r="3" fill="#ff7a5c"/></svg>
+          Pagurus
+        </h3>
+        <p><strong>Pagurus</strong> ist der Einsiedlerkrebs – er zieht in fremde Schalen ein. Genauso läuft die Firmware auf vorhandener Hardware: ESP32, ESP8266 oder alte Shelly-Geräte bekommen ein neues Zuhause im Riff.</p>
+      </div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="Aufbau: RiffOS als Zentrale, verbunden über das lokale Netz mit mehreren Pagurus-Knoten auf ESP32, ESP8266 und Shelly-Geräten">
+      <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif">
+        <rect x="320" y="20" width="260" height="80" rx="14" fill="#103844" stroke="#ff7a5c" stroke-width="2"/>
+        <text x="450" y="55" text-anchor="middle" fill="#e6f1f2" font-size="22" font-weight="700">RiffOS</text>
+        <text x="450" y="80" text-anchor="middle" fill="#9bb8bd" font-size="14">Zentrale · Logik · Weboberfläche</text>
+
+        <path d="M450 100 V150 M150 150 H750 M150 150 V190 M450 150 V190 M750 150 V190" stroke="#1d4f5c" stroke-width="2" fill="none"/>
+        <text x="600" y="140" fill="#67e0c8" font-size="13">lokales Netz</text>
+
+        <g>
+          <rect x="60" y="190" width="180" height="80" rx="12" fill="#0b2a33" stroke="#67e0c8" stroke-width="1.5"/>
+          <text x="150" y="225" text-anchor="middle" fill="#e6f1f2" font-size="17" font-weight="600">Pagurus</text>
+          <text x="150" y="250" text-anchor="middle" fill="#9bb8bd" font-size="13">ESP32 · Garagentor</text>
+        </g>
+        <g>
+          <rect x="360" y="190" width="180" height="80" rx="12" fill="#0b2a33" stroke="#67e0c8" stroke-width="1.5"/>
+          <text x="450" y="225" text-anchor="middle" fill="#e6f1f2" font-size="17" font-weight="600">Pagurus</text>
+          <text x="450" y="250" text-anchor="middle" fill="#9bb8bd" font-size="13">ESP8266 · Sensoren</text>
+        </g>
+        <g>
+          <rect x="660" y="190" width="180" height="80" rx="12" fill="#0b2a33" stroke="#67e0c8" stroke-width="1.5"/>
+          <text x="750" y="225" text-anchor="middle" fill="#e6f1f2" font-size="17" font-weight="600">Pagurus</text>
+          <text x="750" y="250" text-anchor="middle" fill="#9bb8bd" font-size="13">Shelly Gen1 · Relais</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="funktionen" style="background: linear-gradient(180deg, var(--deep), var(--sea));">
+  <div class="wrap">
+    <h2>Was RiffOS erreichen soll</h2>
+    <p class="sub">Eine Steuerung, die man versteht, die man besitzt und die auch dann funktioniert, wenn das Internet weg ist.</p>
+    <div class="features">
+      <div class="feature">
+        <div class="dot"></div>
+        <h3>Lokal zuerst</h3>
+        <p>Läuft vollständig im eigenen Netz. Kein Konto, keine Herstellercloud, keine Abhängigkeit von fremden Servern.</p>
+      </div>
+      <div class="feature">
+        <div class="dot"></div>
+        <h3>Vorhandene Hardware nutzen</h3>
+        <p>Alte Shelly Gen1, ESP-Boards und eigene Schaltungen bekommen mit Pagurus eine einheitliche Firmware.</p>
+      </div>
+      <div class="feature">
+        <div class="dot"></div>
+        <h3>Eine Zentrale für alles</h3>
+        <p>Licht, Heizung, Tore, Lüfter und Messwerte – gesteuert und überwacht an einer Stelle.</p>
+      </div>
+      <div class="feature">
+        <div class="dot"></div>
+        <h3>Nachvollziehbar</h3>
+        <p>Offene Protokolle, lesbare Konfiguration und Open-Source-Code – nichts passiert im Verborgenen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="status">
+  <div class="wrap status">
+    <div>
+      <h2>Status</h2>
+      <p class="sub">RiffOS ist in aktiver Entwicklung. Der Fahrplan:</p>
+      <ul class="roadmap">
+        <li class="done"><strong>Pagurus – erste Firmware</strong>Grundlage für die Knoten auf ESP-Basis.</li>
+        <li class="now"><strong>RiffOS – Zentrale <span class="pill now">in Arbeit</span></strong>Geräteverwaltung, Automationen und Weboberfläche.</li>
+        <li><strong>Protokoll &amp; Dokumentation</strong>Offene Beschreibung der Kommunikation zwischen Zentrale und Knoten.</li>
+        <li><strong>Erste Veröffentlichung</strong>Installationsanleitung und fertige Firmware-Images.</li>
+      </ul>
+    </div>
+    <div class="terminal" aria-label="Beispiel: Repository klonen">
+      <div class="bar"><i></i><i></i><i></i></div>
+<pre><span class="c"># Quellcode holen</span>
+<span class="k">git</span> clone https://github.com/riffos-dev/riffos.git
+
+<span class="c"># Firmware für die Knoten</span>
+<span class="k">git</span> clone https://github.com/riffos-dev/pagurus.git</pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 RiffOS · Ein Open-Source-Projekt</div>
+    <ul>
+      <li><a href="https://github.com/riffos-dev">GitHub</a></li>
+      <li><a href="impressum.html">Impressum</a></li>
+      <li><a href="datenschutz.html">Datenschutz</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
