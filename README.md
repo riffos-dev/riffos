@@ -1,5 +1,9 @@
 # RiffOS 🪸
 
+> **Beta:** RiffOS (Pagurus OS, Pagurus Cloud, Apps und Werkzeuge) ist in der **Beta-Phase**. Es läuft im Alltag,
+> aber einzelne Funktionen sind noch nicht auf jeder Hardware getestet und können sich noch ändern.
+> Vor Updates eine Sicherung machen; Fehler bitte als Issue melden.
+
 **Lokale IoT- und Steuerungsplattform – ohne Cloud.**
 
 RiffOS ist die Zentrale für Sensoren, Aktoren und Steuerungen im eigenen Netz.
