@@ -4,12 +4,12 @@
 > aber einzelne Funktionen sind noch nicht auf jeder Hardware getestet und können sich noch ändern.
 > Vor Updates eine Sicherung machen; Fehler bitte als Issue melden.
 
-**Lokale IoT- und Steuerungsplattform – ohne Cloud.**
+**RiffOS, die lokale Hauszentrale – ohne Herstellercloud.**
 
-RiffOS ist die Zentrale für Sensoren, Aktoren und Steuerungen im eigenen Netz.
+RiffOS verbindet Sensoren, Aktoren und Steuerungen im eigenen Netz.
 Alle Knoten sprechen lokal miteinander, Logik und Daten bleiben im Haus.
 
-> *Local IoT & control platform for ESP-based devices – no cloud required.*
+> *RiffOS, the local home hub – no vendor cloud required.*
 > *Source available under the PolyForm Noncommercial License 1.0.0.*
 
 ---
